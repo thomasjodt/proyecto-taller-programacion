@@ -30,12 +30,17 @@ public class MenuPrincipal implements Menu {
       switch (option) {
         case 1:
           ConsoleCleaner.clean();
-          this.menuHabitaciones.showMenu();
+          menuReservas.showMenu();
           ConsoleCleaner.clean();
           break;
         case 2:
           ConsoleCleaner.clean();
-          this.menuClientes.showMenu();
+          menuClientes.showMenu();
+          ConsoleCleaner.clean();
+          break;
+        case 3:
+          ConsoleCleaner.clean();
+          menuHabitaciones.showMenu();
           ConsoleCleaner.clean();
           break;
         case 4:
@@ -45,13 +50,13 @@ public class MenuPrincipal implements Menu {
           break;
         case 0:
           ConsoleCleaner.clean();
-          this.writer.printTitle("Gracias por usar el sistema, finalizando.");
-          this.prompt.waitForEnter();
+          writer.printTitle("Gracias por usar el sistema, finalizando.");
+          prompt.waitForEnter();
           return;
         default:
           ConsoleCleaner.clean();
           System.out.println("Opción no válida, elige una opción disponible en la lista.");
-          this.prompt.waitForEnter();
+          prompt.waitForEnter();
           break;
       }
     }
@@ -63,9 +68,9 @@ public class MenuPrincipal implements Menu {
     this.writer.printTopLine();
     this.writer.printContent("Elige una opción para continuar:");
     this.writer.printContent("");
-    this.writer.printContent("1. Administrar habitaciones.");
+    this.writer.printContent("1. ADMINISTRAR RESERVAS.");
     this.writer.printContent("2. Administrar clientes.");
-    this.writer.printContent("3. Administrar reservas.");
+    this.writer.printContent("3. Administrar habitaciones.");
     this.writer.printContent("4. Créditos.");
     this.writer.printContent("");
     this.writer.printContent("0. Salir.");
