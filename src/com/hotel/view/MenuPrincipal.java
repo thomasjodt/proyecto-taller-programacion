@@ -4,13 +4,14 @@ import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
 
-public class MenuPrincipal {
+public class MenuPrincipal implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
 
-  private final Credits credits = new Credits();
-  private final MenuClientes menuClientes = new MenuClientes();
-  private final MenuHabitaciones menuHabitaciones = new MenuHabitaciones();
+  private final Menu credits = new Credits();
+  private final Menu menuClientes = new MenuClientes();
+  private final Menu menuReservas = new MenuReservas();
+  private final Menu menuHabitaciones = new MenuHabitaciones();
 
   /**
    * El método principal, que es el que se encarga de mostrar el menú principal y gestionar las opciones seleccionadas por el usuario.
@@ -39,7 +40,7 @@ public class MenuPrincipal {
           break;
         case 4:
           ConsoleCleaner.clean();
-          this.credits.showCredits();
+          credits.showMenu();
           ConsoleCleaner.clean();
           break;
         case 0:

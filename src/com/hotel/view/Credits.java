@@ -8,12 +8,12 @@ import com.hotel.utils.Prompt;
 
 import java.util.ArrayList;
 
-public class Credits {
+public class Credits implements Menu {
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
   private final Prompt prompt = new Prompt();
   private final IntegranteService service = new IntegranteService();
 
-  public void showCredits() {
+  public void showMenu() {
     printCredits();
     prompt.waitForEnter();
   }

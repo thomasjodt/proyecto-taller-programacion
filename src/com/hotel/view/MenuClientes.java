@@ -10,7 +10,7 @@ import com.hotel.utils.Prompt;
 import java.util.List;
 import java.util.Optional;
 
-public class MenuClientes {
+public class MenuClientes implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
   private final ClientService service = new ClientService(HotelService.getInstance());
