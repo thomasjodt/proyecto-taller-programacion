@@ -14,11 +14,32 @@ public class MenuReservas implements Menu {
 
       int option = prompt.requestInt("Seleccione una opción del menú: ");
       switch (option) {
+        case 1:
+          ConsoleCleaner.clean();
+          createReservation();
+          ConsoleCleaner.clean();
+          break;
+        case 2:
+          ConsoleCleaner.clean();
+          modifyReservation();
+          ConsoleCleaner.clean();
+          break;
+        case 3:
+          ConsoleCleaner.clean();
+          consultReservation();
+          ConsoleCleaner.clean();
+          break;
+        case 4:
+          ConsoleCleaner.clean();
+          finishReservation();
+          ConsoleCleaner.clean();
+          break;
         case 0:
           return;
         default:
           System.out.println("Opción no válida, inténtelo de nuevo.");
           prompt.waitForEnter();
+          ConsoleCleaner.clean();
       }
     }
   }
@@ -32,4 +53,9 @@ public class MenuReservas implements Menu {
     writer.printContent("0. Volver al menú principal.");
     writer.printLineBelow(true);
   }
+
+  private void createReservation() {}
+  private void modifyReservation() {}
+  private void consultReservation() {}
+  private void finishReservation() {}
 }
