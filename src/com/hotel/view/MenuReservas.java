@@ -69,6 +69,44 @@ public class MenuReservas implements Menu {
   }
 
   private void createReservation() {
+    Cliente cliente = getCliente();
+
+    if (cliente == null) {
+      System.out.println("No se ha podido crear la reserva debido a que no se ha encontrado ningún cliente.");
+      return;
+    }
+
+    writer.printTitle("Información del cliente", true);
+    writer.printContent("Nombre: " + cliente.getFullName());
+    writer.printContent("DNI: " + cliente.getDni());
+    writer.printContent("Correo electrónico: " + (!cliente.getEmail().isEmpty() ? cliente.getEmail() : "<No registrado>"));
+    writer.printLineBelow(true);
+
+    Habitacion room = getHabitacion();
+
+    if (room == null) {
+      System.out.println("No hay habitaciones disponibles para reservar.");
+      return;
+    }
+
+    Reserva reserva = new Reserva(cliente, room);
+    room.setAvailable(false);
+
+    boolean wantsMoreTime = prompt.requestConfirmation("¿Desea extender la estadía de su reservación?");
+
+    if (wantsMoreTime) {
+      int moreDays = prompt.requestInt("Ingrese la cantidad de días adicionales que desea reservar:");
+      reserva.setCantidadDias(moreDays);
+    }
+
+    this.reservas.addReserva(reserva);
+  }
+
+  private void modifyReservation() {}
+  private void consultReservation() {}
+  private void finishReservation() {}
+
+  private Cliente getCliente() {
     boolean isRegistered = prompt.requestConfirmation("¿Se encuentra registrado?");
     Cliente cliente = null;
 
@@ -115,18 +153,10 @@ public class MenuReservas implements Menu {
         cliente = new Cliente(nombre, apellidos, email, dni);
       }
     }
+    return cliente;
+  }
 
-    if (cliente == null) {
-      System.out.println("No se ha podido crear la reserva debido a que no se ha encontrado ningún cliente.");
-      return;
-    }
-
-    writer.printTitle("Información del cliente", true);
-    writer.printContent("Nombre: " + cliente.getFullName());
-    writer.printContent("DNI: " + cliente.getDni());
-    writer.printContent("Correo electrónico: " + (!cliente.getEmail().isEmpty() ? cliente.getEmail() : "<No registrado>"));
-    writer.printLineBelow(true);
-
+  private Habitacion getHabitacion() {
     boolean isSuite = prompt.requestConfirmation("¿Desea reservar una habitación suite?");
 
     ArrayList<Habitacion> habitaciones;
@@ -135,8 +165,7 @@ public class MenuReservas implements Menu {
 
     boolean isUnavailable = habitaciones.stream().allMatch(Habitacion::isAvailable);
     if (isUnavailable) {
-      System.out.println("No hay habitaciones disponibles para reservar.");
-      return;
+      return null;
     }
 
     writer.printTitle("Habitaciones disponibles", true);
@@ -172,20 +201,6 @@ public class MenuReservas implements Menu {
       }
     } while (!isValidRoomID);
 
-    Reserva reserva = new Reserva(cliente, room);
-    room.setAvailable(false);
-
-    boolean wantsMoreTime = prompt.requestConfirmation("¿Desea reservar más días?");
-
-    if (wantsMoreTime) {
-      int moreDays = prompt.requestInt("Ingrese la cantidad de días adicionales que desea reservar:");
-      reserva.setCantidadDias(moreDays);
-    }
-
-    this.reservas.addReserva(reserva);
+    return room;
   }
-
-  private void modifyReservation() {}
-  private void consultReservation() {}
-  private void finishReservation() {}
 }
