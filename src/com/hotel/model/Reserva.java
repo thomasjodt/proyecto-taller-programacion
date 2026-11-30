@@ -17,11 +17,11 @@ public class Reserva {
     this.extras = new ArrayList<>();
   }
 
-  public Reserva(Cliente cliente, Habitacion habitacion, int cantidadDias) {
+  public Reserva(Cliente cliente, Habitacion habitacion) {
     this.cliente = cliente;
     this.habitacion = habitacion;
     this.extras = new ArrayList<>();
-    this.cantidadDias = cantidadDias;
+    this.cantidadDias = 1;
     this.isFinalized = false;
   }
 
