@@ -25,14 +25,22 @@ public class ClientService {
   }
 
   public Optional<Cliente> findClient(String name) {
-    Cliente foundClient = null;
     for (Cliente client : this.service.clients) {
       if (client.getFullName().toLowerCase().contains(name.toLowerCase())) {
-        foundClient = client;
-        break;
+        return Optional.of(client);
       }
     }
-    return Optional.ofNullable(foundClient);
+    return Optional.empty();
+  }
+
+  public Optional<Cliente> findClientByDni(String dni) {
+    if (dni.isEmpty()) return Optional.empty();
+    for (Cliente client : this.service.clients) {
+      if (client.getDni().contains(dni)) {
+        return Optional.of(client);
+      }
+    }
+    return Optional.empty();
   }
 
   public void updateClient(Cliente client) {
