@@ -34,6 +34,16 @@ public class RoomService {
     return availableRooms;
   }
 
+  public ArrayList<Habitacion> getSuiteRooms() {
+    ArrayList<Habitacion> suiteRooms = new ArrayList<>();
+    for (Habitacion room : this.service.habitaciones) {
+      if (room.getNumber() == 10) {
+        suiteRooms.add(room);
+      }
+    }
+    return suiteRooms;
+  }
+
   public Optional<Habitacion> findByRoomID(String id) {
     for (Habitacion room : this.service.habitaciones) {
       if (room.getRoomID().equals(id)) {
