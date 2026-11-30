@@ -13,16 +13,16 @@ public class DummyDataGenerator {
   private static final ClientService clientService = new ClientService(service);
 
   public static void fillClients() {
-    clientService.addClient(new Cliente("John", "Doe", ""));
-    clientService.addClient(new Cliente("Mateo", "Quispe", ""));
-    clientService.addClient(new Cliente("Lucía", "Mamani", ""));
-    clientService.addClient(new Cliente("Carlos", "Huamán", ""));
-    clientService.addClient(new Cliente("Sofía", "Mendoza", ""));
-    clientService.addClient(new Cliente("Diego", "Torres", ""));
-    clientService.addClient(new Cliente("Valentina", "Flores", ""));
-    clientService.addClient(new Cliente("Gabriel", "Rojas", ""));
-    clientService.addClient(new Cliente("Camila", "Castillo", ""));
-    clientService.addClient(new Cliente("Alejandro", "Vargas", ""));
+    clientService.addClient(new Cliente("John", "Doe", "", "05948372"));
+    clientService.addClient(new Cliente("Mateo", "Quispe", "", "12345678"));
+    clientService.addClient(new Cliente("Lucía", "Mamani", "", "21365476"));
+    clientService.addClient(new Cliente("Carlos", "Huamán", "", "09876543"));
+    clientService.addClient(new Cliente("Sofía", "Mendoza", "", "675876435"));
+    clientService.addClient(new Cliente("Diego", "Torres", "", "12432176"));
+    clientService.addClient(new Cliente("Valentina", "Flores", "", "01983218"));
+    clientService.addClient(new Cliente("Gabriel", "Rojas", "", "67584839"));
+    clientService.addClient(new Cliente("Camila", "Castillo", "", "01928374"));
+    clientService.addClient(new Cliente("Alejandro", "Vargas", "", "78901234"));
   }
 
   public static void fillRooms(int floors, int amountPerFloor) {
