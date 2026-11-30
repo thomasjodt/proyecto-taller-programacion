@@ -93,9 +93,7 @@ public class MenuHabitaciones implements Menu {
   }
 
   private void getRooms(boolean onlyAvailable) {
-    ArrayList<Habitacion> rooms = (onlyAvailable)
-      ? this.service.getAvailableRooms()
-      : this.service.getAllRooms();
+    ArrayList<Habitacion> rooms = this.service.getAllRooms();
 
     StringBuilder builder = new StringBuilder();
     String title = onlyAvailable ? "Habitaciones disponibles" : "Todas las habitaciones";
@@ -104,7 +102,9 @@ public class MenuHabitaciones implements Menu {
     for (int i = rooms.size() - 1; i >= 0; i--) {
       Habitacion room = this.service.getRoom(i);
 
-      String id = (room.isAvailable()) ? room.getRoomID() : "xxxx";
+      String id = (!onlyAvailable)
+        ? room.getRoomID()
+        : room.isAvailable() ? room.getRoomID() : "    ";
 
       builder.append("[").append(id).append("]");
       if (room.getNumber() > 1) {

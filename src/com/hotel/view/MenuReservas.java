@@ -29,9 +29,7 @@ public class MenuReservas implements Menu {
       int option = prompt.requestInt("Seleccione una opción del menú: ");
       switch (option) {
         case 1:
-          ConsoleCleaner.clean();
           createReservation();
-          ConsoleCleaner.clean();
           break;
         case 2:
           ConsoleCleaner.clean();
@@ -69,6 +67,7 @@ public class MenuReservas implements Menu {
   }
 
   private void createReservation() {
+    ConsoleCleaner.clean();
     Cliente cliente = getCliente();
 
     if (cliente == null) {
@@ -100,6 +99,7 @@ public class MenuReservas implements Menu {
     }
 
     this.reservas.addReserva(reserva);
+    ConsoleCleaner.clean();
   }
 
   private void modifyReservation() {}
@@ -163,7 +163,7 @@ public class MenuReservas implements Menu {
 
     habitaciones = isSuite ? this.habitaciones.getSuiteRooms() : this.habitaciones.getAllRooms();
 
-    boolean isUnavailable = habitaciones.stream().allMatch(Habitacion::isAvailable);
+    boolean isUnavailable = habitaciones.stream().noneMatch(Habitacion::isAvailable);
     if (isUnavailable) {
       return null;
     }
@@ -195,10 +195,8 @@ public class MenuReservas implements Menu {
           room = selectedRoom.get();
           isValidRoomID = true;
         }
-        else {
-          System.out.println("La habitación ingresada no está disponible.");
-        }
       }
+      System.out.println("La habitación ingresada no está disponible.");
     } while (!isValidRoomID);
 
     return room;
