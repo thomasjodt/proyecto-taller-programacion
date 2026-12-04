@@ -118,9 +118,9 @@ public class MenuClientes implements Menu {
 
   private void updateClient() {
     writer.printTitle("Actualizar cliente", false);
-    String clientName = prompt.requestText("Ingrese el nombre del cliente a actualizar:");
+    String dni = prompt.requestText("Ingrese el DNI del cliente a actualizar:");
 
-    Optional<Cliente> client = service.findClient(clientName);
+    Optional<Cliente> client = service.findClientByDni(dni);
 
     if (client.isEmpty()) {
       writer.printTitle("Cliente no encontrado, regresando al menú.");
@@ -130,9 +130,30 @@ public class MenuClientes implements Menu {
 
     Cliente cliente = client.get();
     ConsoleCleaner.clean();
-    String nombre = prompt.requestText("Ingrese el nuevo nombre del cliente (vacío para mantener):");
-    String apellido = prompt.requestText("Ingrese el nuevo apellido del cliente (vacío para mantener):");
-    String email = prompt.requestText("Ingrese el nuevo email del cliente (vacío para mantener):");
+    writer.printTitle("Datos del cliente", true);
+    writer.printContent("Nombre: " + cliente.getNames());
+    writer.printContent("Apellido: " + cliente.getLastnames());
+    writer.printContent("Email: " + cliente.getEmail());
+    writer.printContent("DNI: " + cliente.getDni());
+    writer.printLineBelow(true);
+
+    boolean isConfirmed = prompt.requestConfirmation("¿Desea continuar con la actualización?");
+    if (!isConfirmed) {
+      writer.printTitle("Actualización cancelada.");
+      prompt.waitForEnter();
+      return;
+    }
+    ConsoleCleaner.clean();
+    System.out.println("Nombres: " + cliente.getNames());
+    String nombre = prompt.requestText("Ingrese el nuevo nombre (vacío para mantener):");
+
+    ConsoleCleaner.clean();
+    System.out.println("Apellidos: " + cliente.getLastnames());
+    String apellido = prompt.requestText("Ingrese el nuevo apellido (vacío para mantener):");
+
+    ConsoleCleaner.clean();
+    System.out.println("Email: " + cliente.getEmail());
+    String email = prompt.requestText("Ingrese el nuevo email (vacío para mantener):");
 
     cliente.setNames(!nombre.isEmpty() ? nombre : cliente.getNames());
     cliente.setLastnames(!apellido.isEmpty() ? apellido : cliente.getLastnames());

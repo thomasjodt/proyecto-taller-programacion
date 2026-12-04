@@ -236,10 +236,12 @@ public class MenuReservas implements Menu {
       return;
     }
 
+    writer.printTitle("Extras", true);
     for (int i = 0; i < reserva.getExtras().size(); i++) {
       Extra extra = reserva.getExtras().get(i);
       writer.printContent((i + 1) + ". " + extra.name() + " - " + String.format("%.2f", extra.price()));
     }
+    writer.printLineBelow(true);
 
     int extraIndex = prompt.requestInt("Ingrese el número del extra que desea quitar:");
     if (extraIndex < 1 || extraIndex > reserva.getExtras().size()) {
@@ -378,7 +380,7 @@ public class MenuReservas implements Menu {
   }
 
   private void finishReservation() {
-    writer.printTitle("Finalizar reserva", false);
+    writer.printTitle("Finalizar reserva", true);
     ArrayList<Reserva> pendingReservations = new ArrayList<>();
     for (Reserva reserva : reservas.getReservas()) {
       if (!reserva.isFinalized()) {
