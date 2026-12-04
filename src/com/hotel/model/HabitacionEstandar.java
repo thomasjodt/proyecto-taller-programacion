@@ -6,5 +6,6 @@ public class HabitacionEstandar extends Habitacion {
   }
   public HabitacionEstandar(int floor, int number, boolean isAvailable) {
     super(floor, number, isAvailable);
+    this.setPrice(30);
   }
 }

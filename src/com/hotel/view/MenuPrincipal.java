@@ -4,13 +4,14 @@ import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
 
-public class MenuPrincipal {
+public class MenuPrincipal implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
 
-  private final Credits credits = new Credits();
-  private final MenuClientes menuClientes = new MenuClientes();
-  private final MenuHabitaciones menuHabitaciones = new MenuHabitaciones();
+  private final Menu credits = new Credits();
+  private final Menu menuClientes = new MenuClientes();
+  private final Menu menuReservas = new MenuReservas();
+  private final Menu menuHabitaciones = new MenuHabitaciones();
 
   /**
    * El método principal, que es el que se encarga de mostrar el menú principal y gestionar las opciones seleccionadas por el usuario.
@@ -29,28 +30,33 @@ public class MenuPrincipal {
       switch (option) {
         case 1:
           ConsoleCleaner.clean();
-          this.menuHabitaciones.showMenu();
+          menuReservas.showMenu();
           ConsoleCleaner.clean();
           break;
         case 2:
           ConsoleCleaner.clean();
-          this.menuClientes.showMenu();
+          menuClientes.showMenu();
+          ConsoleCleaner.clean();
+          break;
+        case 3:
+          ConsoleCleaner.clean();
+          menuHabitaciones.showMenu();
           ConsoleCleaner.clean();
           break;
         case 4:
           ConsoleCleaner.clean();
-          this.credits.showCredits();
+          credits.showMenu();
           ConsoleCleaner.clean();
           break;
         case 0:
           ConsoleCleaner.clean();
-          this.writer.printTitle("Gracias por usar el sistema, finalizando.");
-          this.prompt.waitForEnter();
+          writer.printTitle("Gracias por usar el sistema, finalizando.");
+          prompt.waitForEnter();
           return;
         default:
           ConsoleCleaner.clean();
           System.out.println("Opción no válida, elige una opción disponible en la lista.");
-          this.prompt.waitForEnter();
+          prompt.waitForEnter();
           break;
       }
     }
@@ -62,9 +68,9 @@ public class MenuPrincipal {
     this.writer.printTopLine();
     this.writer.printContent("Elige una opción para continuar:");
     this.writer.printContent("");
-    this.writer.printContent("1. Administrar habitaciones.");
+    this.writer.printContent("1. ADMINISTRAR RESERVAS.");
     this.writer.printContent("2. Administrar clientes.");
-    this.writer.printContent("3. Administrar reservas.");
+    this.writer.printContent("3. Administrar habitaciones.");
     this.writer.printContent("4. Créditos.");
     this.writer.printContent("");
     this.writer.printContent("0. Salir.");

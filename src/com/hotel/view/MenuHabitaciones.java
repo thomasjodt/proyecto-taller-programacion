@@ -10,7 +10,7 @@ import com.hotel.utils.Prompt;
 import java.util.ArrayList;
 import java.util.Optional;
 
-public class MenuHabitaciones {
+public class MenuHabitaciones implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
   private final RoomService service = new RoomService(HotelService.getInstance());
@@ -73,16 +73,18 @@ public class MenuHabitaciones {
     String id = this.prompt.requestText("Ingrese el ID de la habitación:");
     Optional<Habitacion> o = this.service.findByRoomID(id);
 
+    ConsoleCleaner.clean();
     if (o.isPresent()) {
       Habitacion room = o.get();
       this.writer.printTopLine();
-      this.writer.printContent("Habitación encontrada:");
-      this.writer.printContent("ID: " + room.getRoomID());
-      this.writer.printContent("Disponible: " + room.isAvailable());
+      this.writer.printContent("Habitación encontrada: " + room.getRoomID());
+      this.writer.printLineBelow(false);
+      this.writer.printContent("Piso: " + room.getFloor());
+      this.writer.printContent("Número: " + room.getNumber());
+      this.writer.printContent("Estado: " + (room.isAvailable() ? "Disponible" : "Ocupada"));
       this.writer.printLineBelow(true);
     }
     else {
-      ConsoleCleaner.clean();
       this.writer.printTitle("Habitación no encontrada.");
     }
 
@@ -91,9 +93,7 @@ public class MenuHabitaciones {
   }
 
   private void getRooms(boolean onlyAvailable) {
-    ArrayList<Habitacion> rooms = (onlyAvailable)
-      ? this.service.getAvailableRooms()
-      : this.service.getAllRooms();
+    ArrayList<Habitacion> rooms = this.service.getAllRooms();
 
     StringBuilder builder = new StringBuilder();
     String title = onlyAvailable ? "Habitaciones disponibles" : "Todas las habitaciones";
@@ -102,7 +102,9 @@ public class MenuHabitaciones {
     for (int i = rooms.size() - 1; i >= 0; i--) {
       Habitacion room = this.service.getRoom(i);
 
-      String id = (room.isAvailable()) ? room.getRoomID() : "xxxx";
+      String id = (!onlyAvailable)
+        ? room.getRoomID()
+        : room.isAvailable() ? room.getRoomID() : "    ";
 
       builder.append("[").append(id).append("]");
       if (room.getNumber() > 1) {

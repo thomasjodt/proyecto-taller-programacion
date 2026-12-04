@@ -25,7 +25,7 @@ public class Prompt {
 
   public String requestText(String message) {
     this.printMessage(message);
-    return this.scanner.nextLine();
+    return this.scanner.nextLine().trim();
   }
 
   public int requestInt(String message) {
