@@ -14,7 +14,6 @@ import com.hotel.utils.Prompt;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.UUID;
 
 public class MenuReservas implements Menu {
   private final Prompt prompt = new Prompt();
@@ -130,16 +129,13 @@ public class MenuReservas implements Menu {
     }
 
     String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea modificar:").trim();
-    UUID id;
-    try {
-      id = UUID.fromString(reservationId);
-    } catch (IllegalArgumentException e) {
+    if (!reservationId.matches("[A-Za-z0-9]{6}")) {
       writer.printTitle("El identificador ingresado no es válido.");
       prompt.waitForEnter();
       return;
     }
 
-    Optional<Reserva> reservation = reservas.findReservaById(id)
+    Optional<Reserva> reservation = reservas.findReservaById(reservationId)
         .filter(reserva -> !reserva.isFinalized());
     if (reservation.isEmpty()) {
       writer.printTitle("No se encontró una reserva pendiente con ese identificador.");
@@ -313,15 +309,14 @@ public class MenuReservas implements Menu {
     ArrayList<Reserva> foundReservations = new ArrayList<>();
     if (searchOption == 1) {
       String reservationId = prompt.requestText("Ingrese el identificador de la reserva:").trim();
-      try {
-        reservas.findReservaById(UUID.fromString(reservationId))
-            .filter(reserva -> !reserva.isFinalized())
-            .ifPresent(foundReservations::add);
-      } catch (IllegalArgumentException e) {
+      if (!reservationId.matches("[A-Za-z0-9]{6}")) {
         writer.printTitle("El identificador ingresado no es válido.");
         prompt.waitForEnter();
         return;
       }
+      reservas.findReservaById(reservationId)
+          .filter(reserva -> !reserva.isFinalized())
+          .ifPresent(foundReservations::add);
     } else if (searchOption == 2) {
       String dni = prompt.requestText("Ingrese el DNI del cliente:").trim();
       for (Reserva reserva : activeReservations) {
@@ -395,17 +390,14 @@ public class MenuReservas implements Menu {
       writer.printLineBelow(true);
     }
 
-    String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea finalizar:");
-    UUID id;
-    try {
-      id = UUID.fromString(reservationId);
-    } catch (IllegalArgumentException e) {
+    String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea finalizar:").trim();
+    if (!reservationId.matches("[A-Za-z0-9]{6}")) {
       writer.printTitle("El identificador ingresado no es válido.");
       prompt.waitForEnter();
       return;
     }
 
-    Optional<Reserva> selectedReservation = reservas.findReservaById(id);
+    Optional<Reserva> selectedReservation = reservas.findReservaById(reservationId);
     if (selectedReservation.isEmpty()) {
       writer.printTitle("No se encontró una reserva con ese identificador.");
       prompt.waitForEnter();

@@ -1,8 +1,10 @@
 package com.hotel.view;
 
 import com.hotel.model.Cliente;
+import com.hotel.model.Reserva;
 import com.hotel.service.ClientService;
 import com.hotel.service.HotelService;
+import com.hotel.service.ReservaService;
 import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
@@ -14,6 +16,7 @@ public class MenuClientes implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
   private final ClientService service = new ClientService(HotelService.getInstance());
+  private final ReservaService reservaService = new ReservaService();
 
   public void showMenu() {
     while (true) {
@@ -110,6 +113,20 @@ public class MenuClientes implements Menu {
       writer.printTopLine();
       writer.printContent("Cliente encontrado:");
       writer.printContent(c.getFullName());
+      writer.printContent("DNI: " + (c.getDni() != null ? c.getDni() : "No registrado"));
+      writer.printContent("Identificadores de reservas:");
+      boolean hasReservations = false;
+      for (Reserva reserva : reservaService.getReservas()) {
+        Cliente reservationClient = reserva.getCliente();
+        if (reservationClient != null && (reservationClient == c
+            || c.getId() != null && c.getId().equals(reservationClient.getId()))) {
+          writer.printContent("- " + reserva.getId());
+          hasReservations = true;
+        }
+      }
+      if (!hasReservations) {
+        writer.printContent("Ninguna registrada.");
+      }
       writer.printLineBelow(true);
     }, () -> writer.printTitle("Cliente no encontrado"));
 

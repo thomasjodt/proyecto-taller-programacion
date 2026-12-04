@@ -4,7 +4,6 @@ import com.hotel.model.Reserva;
 
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.UUID;
 
 public class ReservaService {
   private final HotelService service = HotelService.getInstance();
@@ -17,9 +16,13 @@ public class ReservaService {
     service.reservas.add(reserva);
   }
 
-  public Optional<Reserva> findReservaById(UUID id) {
+  public Optional<Reserva> findReservaById(String id) {
+    if (id == null) {
+      return Optional.empty();
+    }
+
     for (Reserva reserva : service.reservas) {
-      if (reserva.getId().equals(id)) {
+      if (reserva.getId().equalsIgnoreCase(id)) {
         return Optional.of(reserva);
       }
     }

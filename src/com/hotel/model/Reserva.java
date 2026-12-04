@@ -1,17 +1,34 @@
 package com.hotel.model;
 
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.UUID;
+import java.util.Set;
 
 public class Reserva {
-  private final UUID id = UUID.randomUUID();
+  private static final String ID_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  private static final SecureRandom RANDOM = new SecureRandom();
+  private static final Set<String> GENERATED_IDS = new HashSet<>();
+
+  private final String id = generateId();
   private Cliente cliente;
   private Habitacion habitacion;
   private final List<Extra> extras;
   private int cantidadDias;
   private boolean isFinalized;
 
+  private static synchronized String generateId() {
+    String id;
+    do {
+      StringBuilder code = new StringBuilder(6);
+      for (int i = 0; i < 6; i++) {
+        code.append(ID_CHARACTERS.charAt(RANDOM.nextInt(ID_CHARACTERS.length())));
+      }
+      id = code.toString();
+    } while (!GENERATED_IDS.add(id));
+    return id;
+  }
 
   public Reserva() {
     this.cantidadDias = 1;
@@ -27,7 +44,7 @@ public class Reserva {
     this.isFinalized = false;
   }
 
-  public UUID getId() {
+  public String getId() {
     return id;
   }
 
