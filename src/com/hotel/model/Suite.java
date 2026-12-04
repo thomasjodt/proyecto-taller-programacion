@@ -11,6 +11,7 @@ public class Suite extends Habitacion {
   }
   public Suite(int floor, int number, boolean isAvailable) {
     super(floor, number, isAvailable);
+    this.setPrice(75);
   }
 
   public void addExtra(String name, double price) {

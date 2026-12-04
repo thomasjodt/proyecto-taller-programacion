@@ -267,42 +267,95 @@ public class MenuReservas implements Menu {
 
   private void consultReservation() {
     writer.printTitle("Consultar reserva", false);
-    String dni = prompt.requestText("Ingrese el DNI del cliente:").trim();
-    ArrayList<Reserva> foundReservations = new ArrayList<>();
+    ArrayList<Reserva> allReservations = reservas.getReservas();
+    if (allReservations.isEmpty()) {
+      writer.printTitle("No hay reservas registradas.");
+      prompt.waitForEnter();
+      return;
+    }
 
-    for (Reserva reserva : reservas.getReservas()) {
-      if (reserva.getCliente() != null && reserva.getCliente().getDni() != null
-          && reserva.getCliente().getDni().equalsIgnoreCase(dni)) {
-        foundReservations.add(reserva);
+    writer.printTitle("Últimas reservas (más recientes primero)", true);
+    int firstRecentReservation = Math.max(0, allReservations.size() - 5);
+    for (int i = allReservations.size() - 1; i >= firstRecentReservation; i--) {
+      printReservationSummary(allReservations.get(i));
+      if (i > firstRecentReservation) {
+        writer.printLineBelow(false);
       }
+    }
+    writer.printLineBelow(true);
+
+    writer.printTopLine();
+    writer.printContent("1. Buscar por identificador.");
+    writer.printContent("2. Buscar por DNI del cliente.");
+    writer.printContent("0. Volver.");
+    writer.printLineBelow(true);
+
+    int searchOption = prompt.requestInt("Seleccione cómo desea consultar:");
+    if (searchOption == 0) {
+      return;
+    }
+
+    ArrayList<Reserva> foundReservations = new ArrayList<>();
+    if (searchOption == 1) {
+      String reservationId = prompt.requestText("Ingrese el identificador de la reserva:").trim();
+      try {
+        reservas.findReservaById(UUID.fromString(reservationId)).ifPresent(foundReservations::add);
+      } catch (IllegalArgumentException e) {
+        writer.printTitle("El identificador ingresado no es válido.");
+        prompt.waitForEnter();
+        return;
+      }
+    } else if (searchOption == 2) {
+      String dni = prompt.requestText("Ingrese el DNI del cliente:").trim();
+      for (Reserva reserva : allReservations) {
+        if (reserva.getCliente() != null && reserva.getCliente().getDni() != null
+            && reserva.getCliente().getDni().equalsIgnoreCase(dni)) {
+          foundReservations.add(reserva);
+        }
+      }
+    } else {
+      writer.printTitle("Opción no válida.");
+      prompt.waitForEnter();
+      return;
     }
 
     if (foundReservations.isEmpty()) {
-      writer.printTitle("No se encontraron reservas para el DNI " + dni + ".");
+      writer.printTitle("No se encontraron reservas para el criterio ingresado.");
       prompt.waitForEnter();
       return;
     }
 
     writer.printTitle("Reservas encontradas: " + foundReservations.size(), true);
     for (int i = 0; i < foundReservations.size(); i++) {
-      Reserva reserva = foundReservations.get(i);
-      Habitacion habitacion = reserva.getHabitacion();
-
-      writer.printContent("Reserva " + (i + 1));
-      writer.printContent("Identificador: " + reserva.getId());
-      writer.printContent("Cliente: " + reserva.getCliente().getFullName());
-      writer.printContent("DNI: " + reserva.getCliente().getDni());
-      writer.printContent("Habitación: " + habitacion.getRoomID());
-      writer.printContent("Tipo: " + (reserva.isEsSuite() ? "Suite" : "Estándar"));
-      writer.printContent("Días: " + reserva.getCantidadDias());
-      printReservationExtras(reserva);
-      writer.printContent("Total: " + String.format("%.2f", reserva.getTotal()));
+      printReservationDetails(foundReservations.get(i));
       if (i < foundReservations.size() - 1) {
         writer.printLineBelow(false);
       }
     }
     writer.printLineBelow(true);
     prompt.waitForEnter();
+  }
+
+  private void printReservationSummary(Reserva reserva) {
+    Cliente cliente = reserva.getCliente();
+    Habitacion habitacion = reserva.getHabitacion();
+    writer.printContent("Identificador: " + reserva.getId());
+    writer.printContent("Cliente: " + (cliente != null ? cliente.getFullName() : "No asignado"));
+    writer.printContent("DNI: " + (cliente != null && cliente.getDni() != null ? cliente.getDni() : "No disponible"));
+    writer.printContent("Habitación: " + (habitacion != null ? habitacion.getRoomID() : "No asignada"));
+  }
+
+  private void printReservationDetails(Reserva reserva) {
+    Cliente cliente = reserva.getCliente();
+    Habitacion habitacion = reserva.getHabitacion();
+    writer.printContent("Identificador: " + reserva.getId());
+    writer.printContent("Cliente: " + (cliente != null ? cliente.getFullName() : "No asignado"));
+    writer.printContent("DNI: " + (cliente != null && cliente.getDni() != null ? cliente.getDni() : "No disponible"));
+    writer.printContent("Habitación: " + (habitacion != null ? habitacion.getRoomID() : "No asignada"));
+    writer.printContent("Tipo: " + (habitacion != null ? (reserva.isEsSuite() ? "Suite" : "Estándar") : "No disponible"));
+    writer.printContent("Días: " + reserva.getCantidadDias());
+    printReservationExtras(reserva);
+    writer.printContent("Total: " + (habitacion != null ? String.format("%.2f", reserva.getTotal()) : "No disponible"));
   }
 
   private void finishReservation() {}
