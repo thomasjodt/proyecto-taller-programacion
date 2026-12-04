@@ -59,6 +59,10 @@ public class Reserva {
     return cantidadDias;
   }
 
+  public boolean isFinalized() {
+    return isFinalized;
+  }
+
   public void setCantidadDias(int cantidadDias) {
     this.cantidadDias = cantidadDias;
   }

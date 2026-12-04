@@ -108,18 +108,25 @@ public class MenuReservas implements Menu {
   }
 
   private void modifyReservation() {
-    writer.printTitle("Modificar reserva", false);
-    if (reservas.getReservas().isEmpty()) {
-      writer.printTitle("No hay reservas registradas.");
+    writer.printTitle("Modificar reserva", true);
+    ArrayList<Reserva> pendingReservations = new ArrayList<>();
+    for (Reserva reserva : reservas.getReservas()) {
+      if (!reserva.isFinalized()) {
+        pendingReservations.add(reserva);
+      }
+    }
+
+    if (pendingReservations.isEmpty()) {
+      writer.printTitle("No hay reservas pendientes para modificar.");
       prompt.waitForEnter();
       return;
     }
 
-    for (Reserva reserva : reservas.getReservas()) {
+    for (Reserva reserva : pendingReservations) {
       writer.printContent("Identificador: " + reserva.getId());
       writer.printContent("Cliente: " + (reserva.getCliente() != null ? reserva.getCliente().getFullName() : "No asignado"));
       writer.printContent("Habitación: " + (reserva.getHabitacion() != null ? reserva.getHabitacion().getRoomID() : "No asignada"));
-      writer.printLineBelow(false);
+      writer.printLineBelow(true);
     }
 
     String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea modificar:").trim();
@@ -132,9 +139,10 @@ public class MenuReservas implements Menu {
       return;
     }
 
-    Optional<Reserva> reservation = reservas.findReservaById(id);
+    Optional<Reserva> reservation = reservas.findReservaById(id)
+        .filter(reserva -> !reserva.isFinalized());
     if (reservation.isEmpty()) {
-      writer.printTitle("No se encontró una reserva con ese identificador.");
+      writer.printTitle("No se encontró una reserva pendiente con ese identificador.");
       prompt.waitForEnter();
       return;
     }
@@ -152,11 +160,14 @@ public class MenuReservas implements Menu {
       printReservationExtras(reserva);
       writer.printContent("Total: " + String.format("%.2f", reserva.getTotal()));
       writer.printLineBelow(true);
+
+      writer.printTopLine();
       writer.printContent("1. Cambiar cliente.");
       writer.printContent("2. Agregar extra.");
       writer.printContent("3. Quitar extra.");
       writer.printContent("4. Cambiar cantidad de días.");
       writer.printContent("0. Terminar modificación.");
+      writer.printLineBelow(true);
 
       int option = prompt.requestInt("Seleccione una opción:");
       switch (option) {
@@ -267,17 +278,23 @@ public class MenuReservas implements Menu {
 
   private void consultReservation() {
     writer.printTitle("Consultar reserva", false);
-    ArrayList<Reserva> allReservations = reservas.getReservas();
-    if (allReservations.isEmpty()) {
-      writer.printTitle("No hay reservas registradas.");
+    ArrayList<Reserva> activeReservations = new ArrayList<>();
+    for (Reserva reserva : reservas.getReservas()) {
+      if (!reserva.isFinalized()) {
+        activeReservations.add(reserva);
+      }
+    }
+
+    if (activeReservations.isEmpty()) {
+      writer.printTitle("No hay reservas pendientes para consultar.");
       prompt.waitForEnter();
       return;
     }
 
     writer.printTitle("Últimas reservas (más recientes primero)", true);
-    int firstRecentReservation = Math.max(0, allReservations.size() - 5);
-    for (int i = allReservations.size() - 1; i >= firstRecentReservation; i--) {
-      printReservationSummary(allReservations.get(i));
+    int firstRecentReservation = Math.max(0, activeReservations.size() - 5);
+    for (int i = activeReservations.size() - 1; i >= firstRecentReservation; i--) {
+      printReservationSummary(activeReservations.get(i));
       if (i > firstRecentReservation) {
         writer.printLineBelow(false);
       }
@@ -299,7 +316,9 @@ public class MenuReservas implements Menu {
     if (searchOption == 1) {
       String reservationId = prompt.requestText("Ingrese el identificador de la reserva:").trim();
       try {
-        reservas.findReservaById(UUID.fromString(reservationId)).ifPresent(foundReservations::add);
+        reservas.findReservaById(UUID.fromString(reservationId))
+            .filter(reserva -> !reserva.isFinalized())
+            .ifPresent(foundReservations::add);
       } catch (IllegalArgumentException e) {
         writer.printTitle("El identificador ingresado no es válido.");
         prompt.waitForEnter();
@@ -307,7 +326,7 @@ public class MenuReservas implements Menu {
       }
     } else if (searchOption == 2) {
       String dni = prompt.requestText("Ingrese el DNI del cliente:").trim();
-      for (Reserva reserva : allReservations) {
+      for (Reserva reserva : activeReservations) {
         if (reserva.getCliente() != null && reserva.getCliente().getDni() != null
             && reserva.getCliente().getDni().equalsIgnoreCase(dni)) {
           foundReservations.add(reserva);
@@ -358,7 +377,77 @@ public class MenuReservas implements Menu {
     writer.printContent("Total: " + (habitacion != null ? String.format("%.2f", reserva.getTotal()) : "No disponible"));
   }
 
-  private void finishReservation() {}
+  private void finishReservation() {
+    writer.printTitle("Finalizar reserva", false);
+    ArrayList<Reserva> pendingReservations = new ArrayList<>();
+    for (Reserva reserva : reservas.getReservas()) {
+      if (!reserva.isFinalized()) {
+        pendingReservations.add(reserva);
+      }
+    }
+
+    if (pendingReservations.isEmpty()) {
+      writer.printTitle("No hay reservas pendientes de finalizar.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    for (Reserva reserva : pendingReservations) {
+      printReservationSummary(reserva);
+      writer.printLineBelow(true);
+    }
+
+    String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea finalizar:");
+    UUID id;
+    try {
+      id = UUID.fromString(reservationId);
+    } catch (IllegalArgumentException e) {
+      writer.printTitle("El identificador ingresado no es válido.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    Optional<Reserva> selectedReservation = reservas.findReservaById(id);
+    if (selectedReservation.isEmpty()) {
+      writer.printTitle("No se encontró una reserva con ese identificador.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    Reserva reserva = selectedReservation.get();
+    if (reserva.isFinalized()) {
+      writer.printTitle("Esta reserva ya fue finalizada.");
+      prompt.waitForEnter();
+      return;
+    }
+    if (reserva.getHabitacion() == null) {
+      writer.printTitle("No se puede finalizar la reserva porque no tiene una habitación asignada.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    Habitacion habitacion = reserva.getHabitacion();
+    double roomTotal = habitacion.getPrice() * reserva.getCantidadDias();
+    writer.printTitle("Datos de facturación", true);
+    writer.printContent("Días de reserva: " + reserva.getCantidadDias());
+    writer.printContent("Precio de habitación por día: " + String.format("%.2f", habitacion.getPrice()));
+    writer.printContent("Subtotal de habitación: " + String.format("%.2f", roomTotal));
+    printReservationExtras(reserva);
+    writer.printContent("Total de extras: " + String.format("%.2f", reserva.getTotalExtras()));
+    writer.printContent("Monto total: " + String.format("%.2f", reserva.getTotal()));
+    writer.printLineBelow(true);
+
+    boolean confirmed = prompt.requestConfirmation("¿Confirma la facturación y desea proceder con la finalización?");
+    if (!confirmed) {
+      writer.printTitle("Finalización de la reserva cancelada.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    reservas.completeReserva(reserva);
+    writer.printTitle("Reserva finalizada correctamente.");
+    prompt.waitForEnter();
+  }
 
   private Cliente getCliente() {
     boolean isRegistered = prompt.requestConfirmation("¿Se encuentra registrado?");

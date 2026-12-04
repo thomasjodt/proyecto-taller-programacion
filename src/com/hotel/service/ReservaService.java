@@ -31,8 +31,14 @@ public class ReservaService {
     throw new UnsupportedOperationException("Method not implemented");
   }
 
-  public void completeReserva() {
-    // TODO: Implement complete method
-    throw new UnsupportedOperationException("Method not implemented");
+  public void completeReserva(Reserva reserva) {
+    if (reserva == null || !service.reservas.contains(reserva)) {
+      throw new IllegalArgumentException("La reserva no está registrada.");
+    }
+
+    reserva.updateReservationStatus();
+    if (reserva.getHabitacion() != null) {
+      reserva.getHabitacion().setAvailable(true);
+    }
   }
 }
