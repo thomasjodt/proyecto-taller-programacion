@@ -9,8 +9,8 @@ import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class MenuClientes implements Menu {
   private final Prompt prompt = new Prompt();
@@ -36,17 +36,7 @@ public class MenuClientes implements Menu {
           break;
         case 3:
           ConsoleCleaner.clean();
-          this.findClientByName();
-          ConsoleCleaner.clean();
-          break;
-        case 4:
-          ConsoleCleaner.clean();
-          this.updateClient();
-          ConsoleCleaner.clean();
-          break;
-        case 5:
-          ConsoleCleaner.clean();
-          this.deleteClient();
+          this.findClient();
           ConsoleCleaner.clean();
           break;
         case 0:
@@ -68,9 +58,7 @@ public class MenuClientes implements Menu {
     writer.printTitle("Gestión de Clientes", true);
     writer.printContent("1. Listar clientes registrados.");
     writer.printContent("2. Agregar nuevo cliente.");
-    writer.printContent("3. Buscar cliente por nombre.");
-    writer.printContent("4. Actualizar datos del cliente.");
-    writer.printContent("5. Eliminar cliente.");
+    writer.printContent("3. Consultar cliente.");
     writer.printContent("");
     writer.printContent("0. Salir.");
     writer.printLineBelow(true);
@@ -95,65 +83,133 @@ public class MenuClientes implements Menu {
     writer.printTitle("Registro de nuevo cliente", false);
     String nombre = prompt.requestText("Ingrese el nombre del cliente:");
     String apellido = prompt.requestText("Ingrese el apellido del cliente:");
-    String dni = prompt.requestText("Ingrese el DNI del cliente:");
+    String dni;
+    while (true) {
+      dni = prompt.requestText("Ingrese el DNI del cliente:");
+      if (dni.isEmpty()) {
+        writer.printTitle("El DNI no puede estar vacío.");
+      } else if (service.findClientByDni(dni).isPresent()) {
+        writer.printTitle("Ya existe un cliente registrado con ese DNI.");
+      } else {
+        break;
+      }
+    }
     String email = prompt.requestText("Ingrese el email del cliente (opcional):");
 
     cliente.setNames(nombre);
     cliente.setLastnames(apellido);
     cliente.setDni(dni);
     cliente.setEmail(email);
-    service.addClient(cliente);
-
-  }
-
-  private void findClientByName() {
-    writer.printTitle("Buscar cliente", false);
-    String clientName = prompt.requestText("Ingrese el nombre del cliente a consultar:");
-
-    List<Cliente> clients = service.findClients(clientName);
-    if (clients.isEmpty()) {
-      writer.printTitle("Cliente no encontrado");
-    } else {
-      String resultLabel = clients.size() == 1 ? "Coincidencia encontrada" : "Coincidencias encontradas";
-      writer.printTitle(resultLabel + ": " + clients.size(), true);
-      for (int i = 0; i < clients.size(); i++) {
-        Cliente client = clients.get(i);
-        writer.printTopLine();
-        writer.printContent((i + 1) + ". " + client.getFullName());
-        writer.printContent("DNI: " + (client.getDni() != null ? client.getDni() : "No registrado"));
-        writer.printContent("Identificadores de reservas:");
-        boolean hasReservations = false;
-        for (Reserva reserva : reservaService.getReservas()) {
-          Cliente reservationClient = reserva.getCliente();
-          if (reservationClient != null && (reservationClient == client
-              || client.getId() != null && client.getId().equals(reservationClient.getId()))) {
-            writer.printContent("- " + reserva.getId());
-            hasReservations = true;
-          }
-        }
-        if (!hasReservations) {
-          writer.printContent("Ninguna registrada.");
-        }
-        writer.printLineBelow(true);
-      }
+    if (!service.addClient(cliente)) {
+      writer.printTitle("Ya existe un cliente registrado con ese DNI.");
     }
 
-    prompt.waitForEnter();
   }
 
-  private void updateClient() {
-    writer.printTitle("Actualizar cliente", false);
-    String dni = prompt.requestText("Ingrese el DNI del cliente a actualizar:");
+  private void findClient() {
+    writer.printTitle("Buscar cliente", false);
+    writer.printContent("1. Buscar por DNI.");
+    writer.printContent("2. Buscar por nombre.");
+    writer.printContent("0. Volver.");
+    writer.printLineBelow(true);
 
-    Optional<Cliente> client = service.findClientByDni(dni);
+    int searchOption = prompt.requestInt("Seleccione cómo desea buscar:");
+    if (searchOption == 0) {
+      return;
+    }
 
-    if (client.isEmpty()) {
-      writer.printTitle("Cliente no encontrado, regresando al menú.");
+    List<Cliente> clients;
+    if (searchOption == 1) {
+      String dni = prompt.requestText("Ingrese el DNI del cliente a consultar:");
+      clients = service.findClientsByDni(dni);
+    } else if (searchOption == 2) {
+      String clientName = prompt.requestText("Ingrese el nombre del cliente a consultar:");
+      clients = service.findClients(clientName);
+    } else {
+      writer.printTitle("Opción no válida.");
       prompt.waitForEnter();
       return;
     }
 
-    Cliente cliente = client.get();
+    if (clients.isEmpty()) {
+      writer.printTitle("Cliente no encontrado");
+      prompt.waitForEnter();
+      return;
+    }
+
+    Cliente client;
+    if (clients.size() == 1) {
+      client = clients.get(0);
+    } else {
+      writer.printTitle("Coincidencias encontradas: " + clients.size(), true);
+      for (Cliente match : clients) {
+        writer.printContent(match.getFullName() + " — DNI: "
+            + (match.getDni() != null ? match.getDni() : "No registrado"));
+      }
+      writer.printLineBelow(true);
+
+      String dni = prompt.requestText("Ingrese el DNI del cliente que desea consultar:");
+      List<Cliente> selectedClients = new ArrayList<>();
+      for (Cliente match : clients) {
+        if (match.getDni() != null && match.getDni().trim().equalsIgnoreCase(dni.trim())) {
+          selectedClients.add(match);
+        }
+      }
+
+      if (selectedClients.size() != 1) {
+        writer.printTitle(selectedClients.isEmpty()
+            ? "No se encontró una coincidencia con ese DNI."
+            : "El DNI corresponde a más de un cliente.");
+        prompt.waitForEnter();
+        return;
+      }
+      client = selectedClients.get(0);
+    }
+
+    printClientDetails(client);
+    writer.printTopLine();
+    writer.printContent("1. Modificar datos del cliente.");
+    writer.printContent("2. Eliminar cliente.");
+    writer.printContent("0. Retroceder.");
+    writer.printLineBelow(true);
+
+    int action = prompt.requestInt("Seleccione una acción:");
+    if (action == 1) {
+      updateClient(client);
+    } else if (action == 2) {
+      deleteClient(client);
+    } else if (action == 0) {
+      prompt.waitForEnter();
+    } else {
+      writer.printTitle("Opción no válida.");
+      prompt.waitForEnter();
+    }
+  }
+
+  private void printClientDetails(Cliente client) {
+    writer.printTitle("Datos del cliente", true);
+    writer.printContent("Nombre: " + client.getNames());
+    writer.printContent("Apellido: " + client.getLastnames());
+    writer.printContent("Email: " + client.getEmail());
+    writer.printContent("DNI: " + (client.getDni() != null ? client.getDni() : "No registrado"));
+    writer.printContent("Identificadores de reservas:");
+    boolean hasReservations = false;
+    for (Reserva reserva : reservaService.getReservas()) {
+      Cliente reservationClient = reserva.getCliente();
+      if (reservationClient != null && (reservationClient == client
+          || client.getId() != null && client.getId().equals(reservationClient.getId()))) {
+        writer.printContent("- " + reserva.getId());
+        hasReservations = true;
+      }
+    }
+    if (!hasReservations) {
+      writer.printContent("Ninguna registrada.");
+    }
+    writer.printLineBelow(true);
+  }
+
+  private void updateClient(Cliente cliente) {
+    writer.printTitle("Actualizar cliente", false);
     ConsoleCleaner.clean();
     writer.printTitle("Datos del cliente", true);
     writer.printContent("Nombre: " + cliente.getNames());
@@ -205,23 +261,11 @@ public class MenuClientes implements Menu {
       writer.printLineBelow(true);
     }
 
-    service.updateClient(cliente);
     prompt.waitForEnter();
   }
 
-  private void deleteClient() {
+  private void deleteClient(Cliente c) {
     writer.printTitle("Eliminar cliente", false);
-    String clientName = prompt.requestText("Ingrese el nombre del cliente a eliminar:");
-
-    Optional<Cliente> client = service.findClient(clientName);
-
-    if (client.isEmpty()) {
-      writer.printTitle("Cliente no encontrado, regresando al menú.");
-      prompt.waitForEnter();
-      return;
-    }
-
-    Cliente c = client.get();
     writer.printTitle("Cliente: " + c.getFullName());
     boolean isConfirmed = prompt.requestConfirmation("¿Está seguro de que desea eliminar al cliente?");
 
