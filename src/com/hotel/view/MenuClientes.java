@@ -1,6 +1,7 @@
 package com.hotel.view;
 
 import com.hotel.model.Cliente;
+import com.hotel.model.Extra;
 import com.hotel.model.Reserva;
 import com.hotel.service.ClientService;
 import com.hotel.service.HotelService;
@@ -272,17 +273,76 @@ public class MenuClientes implements Menu {
   private void deleteClient(Cliente c) {
     writer.printTitle("Eliminar cliente", false);
     writer.printTitle("Cliente: " + c.getFullName());
-    boolean isConfirmed = prompt.requestConfirmation("¿Está seguro de que desea eliminar al cliente?");
+    List<Reserva> pendingReservations = new ArrayList<>();
+    for (Reserva reserva : reservaService.getReservas()) {
+      if (!reserva.isFinalized() && belongsToClient(reserva, c)) {
+        pendingReservations.add(reserva);
+      }
+    }
 
-    if (!isConfirmed) {
-      writer.printTitle("Eliminación cancelada.");
-      prompt.waitForEnter();
-      return;
+    if (pendingReservations.isEmpty()) {
+      boolean isConfirmed = prompt.requestConfirmation("¿Está seguro de que desea eliminar al cliente?");
+      if (!isConfirmed) {
+        writer.printTitle("Eliminación cancelada.");
+        prompt.waitForEnter();
+        return;
+      }
+    } else {
+      for (Reserva reserva : pendingReservations) {
+        if (reserva.getHabitacion() == null) {
+          writer.printTitle("No se puede eliminar al cliente porque una reserva pendiente no tiene habitación asignada.");
+          prompt.waitForEnter();
+          return;
+        }
+      }
+
+      for (Reserva reserva : pendingReservations) {
+        printReservationBilling(reserva);
+      }
+
+      boolean paymentConfirmed = prompt.requestConfirmation(
+          "¿Confirma el pago de todas las reservas pendientes y desea proceder con la eliminación?");
+      if (!paymentConfirmed) {
+        writer.printTitle("Pago no confirmado. Eliminación cancelada.");
+        prompt.waitForEnter();
+        return;
+      }
+
+      for (Reserva reserva : pendingReservations) {
+        reservaService.completeReserva(reserva);
+      }
     }
 
     service.deleteClient(c);
 
     writer.printTitle("Cliente eliminado con éxito.");
     prompt.waitForEnter();
+  }
+
+  private boolean belongsToClient(Reserva reserva, Cliente client) {
+    Cliente reservationClient = reserva.getCliente();
+    return reservationClient != null && (reservationClient == client
+        || client.getId() != null && client.getId().equals(reservationClient.getId()));
+  }
+
+  private void printReservationBilling(Reserva reserva) {
+    writer.printTitle("Datos de facturación", true);
+    writer.printContent("Identificador: " + reserva.getId());
+    writer.printContent("Habitación: " + reserva.getHabitacion().getRoomID());
+    writer.printContent("Días de reserva: " + reserva.getCantidadDias());
+    writer.printContent("Precio de habitación por día: " + String.format("%.2f", reserva.getHabitacion().getPrice()));
+    writer.printContent("Subtotal de habitación: "
+        + String.format("%.2f", reserva.getHabitacion().getPrice() * reserva.getCantidadDias()));
+    if (reserva.getExtras().isEmpty()) {
+      writer.printContent("Extras: Ninguno");
+    } else {
+      writer.printContent("Extras:");
+      for (Extra extra : reserva.getExtras()) {
+        writer.printContent("- " + extra.name() + " (" + String.format("%.2f", extra.price()) + ")");
+      }
+    }
+    writer.printContent("Total de extras: " + String.format("%.2f", reserva.getTotalExtras()));
+    writer.printContent("Monto total: " + String.format("%.2f", reserva.getTotal()));
+    writer.printLineBelow(true);
   }
 }

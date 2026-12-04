@@ -85,7 +85,6 @@ public class MenuReservas implements Menu {
     }
 
     Reserva reserva = new Reserva(cliente, room);
-    room.setAvailable(false);
 
     boolean wantsMoreTime = prompt.requestConfirmation("¿Desea extender la estadía de su reservación?");
 
@@ -94,11 +93,35 @@ public class MenuReservas implements Menu {
       reserva.setCantidadDias(moreDays);
     }
 
+    printReservationCreationSummary(reserva);
+    boolean confirmed = prompt.requestConfirmation("¿Desea confirmar y proceder con el registro de la reservación?");
+    if (!confirmed) {
+      writer.printTitle("Reservación cancelada.");
+      prompt.waitForEnter();
+      return;
+    }
+
+    room.setAvailable(false);
     this.reservas.addReserva(reserva);
     writer.printTitle("Reserva creada", true);
     writer.printContent("Identificador: " + reserva.getId());
     writer.printLineBelow(true);
     prompt.waitForEnter();
+  }
+
+  private void printReservationCreationSummary(Reserva reserva) {
+    Habitacion room = reserva.getHabitacion();
+    double roomTotal = room.getPrice() * reserva.getCantidadDias();
+    writer.printTitle("Resumen de la reservación", true);
+    printReservationSummary(reserva);
+    writer.printContent("Tipo: " + (reserva.isEsSuite() ? "Suite" : "Estándar"));
+    writer.printContent("Días de reserva: " + reserva.getCantidadDias());
+    writer.printContent("Precio de habitación por día: " + String.format("%.2f", room.getPrice()));
+    writer.printContent("Subtotal de habitación: " + String.format("%.2f", roomTotal));
+    printReservationExtras(reserva);
+    writer.printContent("Total de extras: " + String.format("%.2f", reserva.getTotalExtras()));
+    writer.printContent("Monto total: " + String.format("%.2f", reserva.getTotal()));
+    writer.printLineBelow(true);
   }
 
   private void modifyReservation() {
@@ -496,7 +519,9 @@ public class MenuReservas implements Menu {
           isValidRoomID = true;
         }
       }
-      System.out.println("La habitación ingresada no está disponible.");
+      if (!isValidRoomID) {
+        System.out.println("La habitación ingresada no está disponible.");
+      }
     } while (!isValidRoomID);
 
     return room;
