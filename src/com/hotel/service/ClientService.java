@@ -31,15 +31,6 @@ public class ClientService {
     return true;
   }
 
-  public Optional<Cliente> findClient(String name) {
-    for (Cliente client : this.service.clients) {
-      if (client.getFullName().toLowerCase().contains(name.toLowerCase())) {
-        return Optional.of(client);
-      }
-    }
-    return Optional.empty();
-  }
-
   public ArrayList<Cliente> findClients(String name) {
     ArrayList<Cliente> clients = new ArrayList<>();
     if (name == null || name.trim().isEmpty()) {
@@ -79,15 +70,6 @@ public class ClientService {
       }
     }
     return Optional.empty();
-  }
-
-  public void updateClient(Cliente client) {
-    Optional<Cliente> o = this.findClient(client.getFullName());
-
-    if (o.isPresent()) {
-      int index = this.service.clients.indexOf(o.get());
-      this.service.clients.set(index, client);
-    }
   }
 
   public void deleteClient(Cliente client) {

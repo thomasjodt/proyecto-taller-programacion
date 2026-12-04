@@ -71,11 +71,6 @@ public class MenuReservas implements Menu {
     ConsoleCleaner.clean();
     Cliente cliente = getCliente();
 
-    if (cliente == null) {
-      System.out.println("No se ha podido crear la reserva debido a que no se ha encontrado ningún cliente.");
-      return;
-    }
-
     writer.printTitle("Información del cliente", true);
     writer.printContent("Nombre: " + cliente.getFullName());
     writer.printContent("DNI: " + cliente.getDni());

@@ -139,7 +139,7 @@ public class MenuClientes implements Menu {
 
     Cliente client;
     if (clients.size() == 1) {
-      client = clients.get(0);
+      client = clients.getFirst();
     } else {
       writer.printTitle("Coincidencias encontradas: " + clients.size(), true);
       for (Cliente match : clients) {
@@ -163,7 +163,7 @@ public class MenuClientes implements Menu {
         prompt.waitForEnter();
         return;
       }
-      client = selectedClients.get(0);
+      client = selectedClients.getFirst();
     }
 
     printClientDetails(client);
