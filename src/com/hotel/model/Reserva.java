@@ -2,8 +2,10 @@ package com.hotel.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class Reserva {
+  private final UUID id = UUID.randomUUID();
   private Cliente cliente;
   private Habitacion habitacion;
   private List<Extra> extras;
@@ -23,6 +25,10 @@ public class Reserva {
     this.extras = new ArrayList<>();
     this.cantidadDias = 1;
     this.isFinalized = false;
+  }
+
+  public UUID getId() {
+    return id;
   }
 
   public Cliente getCliente() {

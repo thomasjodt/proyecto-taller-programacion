@@ -3,6 +3,8 @@ package com.hotel.service;
 import com.hotel.model.Reserva;
 
 import java.util.ArrayList;
+import java.util.Optional;
+import java.util.UUID;
 
 public class ReservaService {
   private final HotelService service = HotelService.getInstance();
@@ -13,6 +15,15 @@ public class ReservaService {
 
   public void addReserva(Reserva reserva) {
     service.reservas.add(reserva);
+  }
+
+  public Optional<Reserva> findReservaById(UUID id) {
+    for (Reserva reserva : service.reservas) {
+      if (reserva.getId().equals(id)) {
+        return Optional.of(reserva);
+      }
+    }
+    return Optional.empty();
   }
 
   public void cancelReservation() {
