@@ -11,6 +11,7 @@ import com.hotel.utils.Prompt;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class MenuClientes implements Menu {
   private final Prompt prompt = new Prompt();
@@ -81,19 +82,23 @@ public class MenuClientes implements Menu {
     Cliente cliente = new Cliente();
 
     writer.printTitle("Registro de nuevo cliente", false);
-    String nombre = prompt.requestText("Ingrese el nombre del cliente:");
-    String apellido = prompt.requestText("Ingrese el apellido del cliente:");
     String dni;
     while (true) {
       dni = prompt.requestText("Ingrese el DNI del cliente:");
       if (dni.isEmpty()) {
         writer.printTitle("El DNI no puede estar vacío.");
-      } else if (service.findClientByDni(dni).isPresent()) {
-        writer.printTitle("Ya existe un cliente registrado con ese DNI.");
       } else {
+        Optional<Cliente> existingClient = service.findClientByDni(dni);
+        if (existingClient.isPresent()) {
+          printClientDetails(existingClient.get());
+          prompt.waitForEnter();
+          return;
+        }
         break;
       }
     }
+    String nombre = prompt.requestText("Ingrese el nombre del cliente:");
+    String apellido = prompt.requestText("Ingrese el apellido del cliente:");
     String email = prompt.requestText("Ingrese el email del cliente (opcional):");
 
     cliente.setNames(nombre);
