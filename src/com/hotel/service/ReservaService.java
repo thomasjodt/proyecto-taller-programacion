@@ -26,11 +26,6 @@ public class ReservaService {
     return Optional.empty();
   }
 
-  public void cancelReservation() {
-    // TODO: Implement cancelReservation method
-    throw new UnsupportedOperationException("Method not implemented");
-  }
-
   public void completeReserva(Reserva reserva) {
     if (reserva == null || !service.reservas.contains(reserva)) {
       throw new IllegalArgumentException("La reserva no está registrada.");
