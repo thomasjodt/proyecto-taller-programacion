@@ -33,6 +33,20 @@ public class ClientService {
     return Optional.empty();
   }
 
+  public ArrayList<Cliente> findClients(String name) {
+    ArrayList<Cliente> clients = new ArrayList<>();
+    if (name == null) {
+      return clients;
+    }
+
+    for (Cliente client : this.service.clients) {
+      if (client.getFullName().toLowerCase().contains(name.toLowerCase())) {
+        clients.add(client);
+      }
+    }
+    return clients;
+  }
+
   public Optional<Cliente> findClientByDni(String dni) {
     if (dni == null || dni.trim().isEmpty()) return Optional.empty();
     String normalizedDni = dni.trim();

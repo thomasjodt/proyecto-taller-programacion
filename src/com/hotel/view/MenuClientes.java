@@ -95,10 +95,12 @@ public class MenuClientes implements Menu {
     writer.printTitle("Registro de nuevo cliente", false);
     String nombre = prompt.requestText("Ingrese el nombre del cliente:");
     String apellido = prompt.requestText("Ingrese el apellido del cliente:");
+    String dni = prompt.requestText("Ingrese el DNI del cliente:");
     String email = prompt.requestText("Ingrese el email del cliente (opcional):");
 
     cliente.setNames(nombre);
     cliente.setLastnames(apellido);
+    cliente.setDni(dni);
     cliente.setEmail(email);
     service.addClient(cliente);
 
@@ -108,27 +110,33 @@ public class MenuClientes implements Menu {
     writer.printTitle("Buscar cliente", false);
     String clientName = prompt.requestText("Ingrese el nombre del cliente a consultar:");
 
-    Optional<Cliente> client = service.findClient(clientName);
-    client.ifPresentOrElse(c -> {
-      writer.printTopLine();
-      writer.printContent("Cliente encontrado:");
-      writer.printContent(c.getFullName());
-      writer.printContent("DNI: " + (c.getDni() != null ? c.getDni() : "No registrado"));
-      writer.printContent("Identificadores de reservas:");
-      boolean hasReservations = false;
-      for (Reserva reserva : reservaService.getReservas()) {
-        Cliente reservationClient = reserva.getCliente();
-        if (reservationClient != null && (reservationClient == c
-            || c.getId() != null && c.getId().equals(reservationClient.getId()))) {
-          writer.printContent("- " + reserva.getId());
-          hasReservations = true;
+    List<Cliente> clients = service.findClients(clientName);
+    if (clients.isEmpty()) {
+      writer.printTitle("Cliente no encontrado");
+    } else {
+      String resultLabel = clients.size() == 1 ? "Coincidencia encontrada" : "Coincidencias encontradas";
+      writer.printTitle(resultLabel + ": " + clients.size(), true);
+      for (int i = 0; i < clients.size(); i++) {
+        Cliente client = clients.get(i);
+        writer.printTopLine();
+        writer.printContent((i + 1) + ". " + client.getFullName());
+        writer.printContent("DNI: " + (client.getDni() != null ? client.getDni() : "No registrado"));
+        writer.printContent("Identificadores de reservas:");
+        boolean hasReservations = false;
+        for (Reserva reserva : reservaService.getReservas()) {
+          Cliente reservationClient = reserva.getCliente();
+          if (reservationClient != null && (reservationClient == client
+              || client.getId() != null && client.getId().equals(reservationClient.getId()))) {
+            writer.printContent("- " + reserva.getId());
+            hasReservations = true;
+          }
         }
+        if (!hasReservations) {
+          writer.printContent("Ninguna registrada.");
+        }
+        writer.printLineBelow(true);
       }
-      if (!hasReservations) {
-        writer.printContent("Ninguna registrada.");
-      }
-      writer.printLineBelow(true);
-    }, () -> writer.printTitle("Cliente no encontrado"));
+    }
 
     prompt.waitForEnter();
   }
