@@ -34,9 +34,10 @@ public class ClientService {
   }
 
   public Optional<Cliente> findClientByDni(String dni) {
-    if (dni.isEmpty()) return Optional.empty();
+    if (dni == null || dni.trim().isEmpty()) return Optional.empty();
+    String normalizedDni = dni.trim();
     for (Cliente client : this.service.clients) {
-      if (client.getDni().contains(dni)) {
+      if (client.getDni() != null && client.getDni().trim().equalsIgnoreCase(normalizedDni)) {
         return Optional.of(client);
       }
     }

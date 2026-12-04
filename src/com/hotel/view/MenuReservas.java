@@ -405,6 +405,7 @@ public class MenuReservas implements Menu {
       }
       else {
         cliente = new Cliente(nombre, apellidos, email, dni);
+        clientes.addClient(cliente);
       }
     }
     return cliente;
