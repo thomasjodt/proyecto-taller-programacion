@@ -21,7 +21,7 @@ public class ReservaService {
   }
 
   public void completeReserva() {
-    // TODO: Implement cancelReservation method
+    // TODO: Implement complete method
     throw new UnsupportedOperationException("Method not implemented");
   }
 }

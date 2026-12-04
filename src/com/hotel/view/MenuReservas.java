@@ -103,7 +103,45 @@ public class MenuReservas implements Menu {
   }
 
   private void modifyReservation() {}
-  private void consultReservation() {}
+
+  private void consultReservation() {
+    writer.printTitle("Consultar reserva", false);
+    String dni = prompt.requestText("Ingrese el DNI del cliente:").trim();
+    ArrayList<Reserva> foundReservations = new ArrayList<>();
+
+    for (Reserva reserva : reservas.getReservas()) {
+      if (reserva.getCliente() != null && reserva.getCliente().getDni() != null
+          && reserva.getCliente().getDni().equalsIgnoreCase(dni)) {
+        foundReservations.add(reserva);
+      }
+    }
+
+    if (foundReservations.isEmpty()) {
+      writer.printTitle("No se encontraron reservas para el DNI " + dni + ".");
+      prompt.waitForEnter();
+      return;
+    }
+
+    writer.printTitle("Reservas encontradas: " + foundReservations.size(), true);
+    for (int i = 0; i < foundReservations.size(); i++) {
+      Reserva reserva = foundReservations.get(i);
+      Habitacion habitacion = reserva.getHabitacion();
+
+      writer.printContent("Reserva " + (i + 1));
+      writer.printContent("Cliente: " + reserva.getCliente().getFullName());
+      writer.printContent("DNI: " + reserva.getCliente().getDni());
+      writer.printContent("Habitación: " + habitacion.getRoomID());
+      writer.printContent("Tipo: " + (reserva.isEsSuite() ? "Suite" : "Estándar"));
+      writer.printContent("Días: " + reserva.getCantidadDias());
+      writer.printContent("Total: " + String.format("%.2f", reserva.getTotal()));
+      if (i < foundReservations.size() - 1) {
+        writer.printLineBelow(false);
+      }
+    }
+    writer.printLineBelow(true);
+    prompt.waitForEnter();
+  }
+
   private void finishReservation() {}
 
   private Cliente getCliente() {

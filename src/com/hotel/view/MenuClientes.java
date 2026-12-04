@@ -94,9 +94,6 @@ public class MenuClientes implements Menu {
     String apellido = prompt.requestText("Ingrese el apellido del cliente:");
     String email = prompt.requestText("Ingrese el email del cliente (opcional):");
 
-    // TODO: Mostrar pantalla de selección de habitación
-
-
     cliente.setNames(nombre);
     cliente.setLastnames(apellido);
     cliente.setEmail(email);
