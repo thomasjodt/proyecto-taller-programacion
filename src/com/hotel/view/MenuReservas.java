@@ -440,53 +440,24 @@ public class MenuReservas implements Menu {
   }
 
   private Cliente getCliente() {
-    boolean isRegistered = prompt.requestConfirmation("¿Se encuentra registrado?");
-    Cliente cliente = null;
-
-    if (isRegistered) {
-      int count = 0;
-      do {
-        count++;
-
-        if (count > 3) {
-          System.out.println("Se ha alcanzado el número máximo de intentos.");
-          prompt.waitForEnter();
-          break;
-        }
-
-        String id = prompt.requestText("Ingrese su DNI:");
-        Optional<Cliente> c = clientes.findClientByDni(id);
-
-        if (c.isPresent()) {
-          cliente = c.get();
-        }
-      } while (cliente == null);
-    }
-    else {
-      String nombre = prompt.requestText("Ingrese su nombre (solo nombres):");
-      String apellidos = prompt.requestText("Ingrese sus apellidos:");
-      String dni = prompt.requestText("Ingrese su DNI:");
-      String email = prompt.requestText("Ingrese su correo electrónico:");
-
-      Optional<Cliente> duplicado = clientes.findClientByDni(dni);
-      if (duplicado.isPresent()) {
-        Cliente c = duplicado.get();
-        System.out.println("Ya existe un cliente registrado con el mismo DNI.");
-
-        writer.printTitle("Información del cliente", true);
-        writer.printContent("Nombre: " + c.getFullName());
-        writer.printContent("DNI: " + c.getDni());
-        writer.printContent("Correo electrónico: " + (!c.getEmail().isEmpty() ? c.getEmail() : "<No registrado>"));
-        writer.printLineBelow(true);
-
-        boolean wantsToReplace = prompt.requestConfirmation("¿Desea usar los datos del cliente existente?");
-        if (wantsToReplace) cliente = c;
+    String dni;
+    do {
+      dni = prompt.requestText("Ingrese su DNI:");
+      if (dni.isEmpty()) {
+        writer.printTitle("El DNI no puede estar vacío.");
       }
-      else {
-        cliente = new Cliente(nombre, apellidos, email, dni);
-        clientes.addClient(cliente);
-      }
+    } while (dni.isEmpty());
+
+    Optional<Cliente> existingClient = clientes.findClientByDni(dni);
+    if (existingClient.isPresent()) {
+      return existingClient.get();
     }
+
+    String nombre = prompt.requestText("Ingrese su nombre (solo nombres):");
+    String apellidos = prompt.requestText("Ingrese sus apellidos:");
+    String email = prompt.requestText("Ingrese su correo electrónico:");
+    Cliente cliente = new Cliente(nombre, apellidos, email, dni);
+    clientes.addClient(cliente);
     return cliente;
   }
 
