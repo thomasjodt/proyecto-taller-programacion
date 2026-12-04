@@ -1,8 +1,10 @@
 package com.hotel.view;
 
 import com.hotel.model.Cliente;
+import com.hotel.model.Reserva;
 import com.hotel.service.ClientService;
 import com.hotel.service.HotelService;
+import com.hotel.service.ReservaService;
 import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
@@ -10,10 +12,11 @@ import com.hotel.utils.Prompt;
 import java.util.List;
 import java.util.Optional;
 
-public class MenuClientes {
+public class MenuClientes implements Menu {
   private final Prompt prompt = new Prompt();
   private final ConsoleWriter writer = ConsoleWriter.getWriter();
   private final ClientService service = new ClientService(HotelService.getInstance());
+  private final ReservaService reservaService = new ReservaService();
 
   public void showMenu() {
     while (true) {
@@ -94,9 +97,6 @@ public class MenuClientes {
     String apellido = prompt.requestText("Ingrese el apellido del cliente:");
     String email = prompt.requestText("Ingrese el email del cliente (opcional):");
 
-    // TODO: Mostrar pantalla de selección de habitación
-
-
     cliente.setNames(nombre);
     cliente.setLastnames(apellido);
     cliente.setEmail(email);
@@ -113,6 +113,20 @@ public class MenuClientes {
       writer.printTopLine();
       writer.printContent("Cliente encontrado:");
       writer.printContent(c.getFullName());
+      writer.printContent("DNI: " + (c.getDni() != null ? c.getDni() : "No registrado"));
+      writer.printContent("Identificadores de reservas:");
+      boolean hasReservations = false;
+      for (Reserva reserva : reservaService.getReservas()) {
+        Cliente reservationClient = reserva.getCliente();
+        if (reservationClient != null && (reservationClient == c
+            || c.getId() != null && c.getId().equals(reservationClient.getId()))) {
+          writer.printContent("- " + reserva.getId());
+          hasReservations = true;
+        }
+      }
+      if (!hasReservations) {
+        writer.printContent("Ninguna registrada.");
+      }
       writer.printLineBelow(true);
     }, () -> writer.printTitle("Cliente no encontrado"));
 
@@ -121,9 +135,9 @@ public class MenuClientes {
 
   private void updateClient() {
     writer.printTitle("Actualizar cliente", false);
-    String clientName = prompt.requestText("Ingrese el nombre del cliente a actualizar:");
+    String dni = prompt.requestText("Ingrese el DNI del cliente a actualizar:");
 
-    Optional<Cliente> client = service.findClient(clientName);
+    Optional<Cliente> client = service.findClientByDni(dni);
 
     if (client.isEmpty()) {
       writer.printTitle("Cliente no encontrado, regresando al menú.");
@@ -133,9 +147,30 @@ public class MenuClientes {
 
     Cliente cliente = client.get();
     ConsoleCleaner.clean();
-    String nombre = prompt.requestText("Ingrese el nuevo nombre del cliente (vacío para mantener):");
-    String apellido = prompt.requestText("Ingrese el nuevo apellido del cliente (vacío para mantener):");
-    String email = prompt.requestText("Ingrese el nuevo email del cliente (vacío para mantener):");
+    writer.printTitle("Datos del cliente", true);
+    writer.printContent("Nombre: " + cliente.getNames());
+    writer.printContent("Apellido: " + cliente.getLastnames());
+    writer.printContent("Email: " + cliente.getEmail());
+    writer.printContent("DNI: " + cliente.getDni());
+    writer.printLineBelow(true);
+
+    boolean isConfirmed = prompt.requestConfirmation("¿Desea continuar con la actualización?");
+    if (!isConfirmed) {
+      writer.printTitle("Actualización cancelada.");
+      prompt.waitForEnter();
+      return;
+    }
+    ConsoleCleaner.clean();
+    System.out.println("Nombres: " + cliente.getNames());
+    String nombre = prompt.requestText("Ingrese el nuevo nombre (vacío para mantener):");
+
+    ConsoleCleaner.clean();
+    System.out.println("Apellidos: " + cliente.getLastnames());
+    String apellido = prompt.requestText("Ingrese el nuevo apellido (vacío para mantener):");
+
+    ConsoleCleaner.clean();
+    System.out.println("Email: " + cliente.getEmail());
+    String email = prompt.requestText("Ingrese el nuevo email (vacío para mantener):");
 
     cliente.setNames(!nombre.isEmpty() ? nombre : cliente.getNames());
     cliente.setLastnames(!apellido.isEmpty() ? apellido : cliente.getLastnames());

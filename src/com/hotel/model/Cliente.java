@@ -7,16 +7,18 @@ public class Cliente {
   private String lastNames;
   private String email;
   private UUID id;
+  private String dni;
 
   public Cliente() {
     this.id = UUID.randomUUID();
   }
 
-  public Cliente(String names, String lastNames, String email) {
+  public Cliente(String names, String lastNames, String email, String dni) {
     this.names = names;
     this.lastNames = lastNames;
     this.email = email;
     this.id = UUID.randomUUID();
+    this.dni = dni;
   }
 
   public String getNames() {
@@ -53,5 +55,13 @@ public class Cliente {
 
   public void setId(UUID id) {
     this.id = id;
+  }
+
+  public String getDni() {
+    return dni;
+  }
+
+  public void setDni(String dni) {
+    this.dni = dni;
   }
 }
