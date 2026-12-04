@@ -213,17 +213,13 @@ public class MenuReservas implements Menu {
       return;
     }
 
-    double price;
-    while (true) {
-      String input = prompt.requestText("Ingrese el precio del extra:").trim();
-      try {
-        price = Double.parseDouble(input);
-        if (Double.isFinite(price) && price >= 0) {
-          break;
-        }
-      } catch (NumberFormatException ignored) {
+    double price = 0;
+    while (price <= 0) {
+      price = prompt.requestDouble("Ingrese el precio del extra:");
+
+      if (price <= 0) {
+        System.out.println("Ingrese un precio válido mayor o igual a cero.");
       }
-      System.out.println("Ingrese un precio válido mayor o igual a cero.");
     }
 
     reserva.getExtras().add(new Extra(name, price));
