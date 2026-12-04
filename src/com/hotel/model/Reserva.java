@@ -8,7 +8,7 @@ public class Reserva {
   private final UUID id = UUID.randomUUID();
   private Cliente cliente;
   private Habitacion habitacion;
-  private List<Extra> extras;
+  private final List<Extra> extras;
   private int cantidadDias;
   private boolean isFinalized;
 
@@ -43,16 +43,8 @@ public class Reserva {
     return habitacion;
   }
 
-  public void setHabitacion(Habitacion habitacion) {
-    this.habitacion = habitacion;
-  }
-
   public List<Extra> getExtras() {
     return extras;
-  }
-
-  public void setExtras(List<Extra> extras) {
-    this.extras = extras;
   }
 
   public int getCantidadDias() {
