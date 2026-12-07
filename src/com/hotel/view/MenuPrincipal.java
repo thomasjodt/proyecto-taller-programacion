@@ -28,36 +28,12 @@ public class MenuPrincipal implements Menu {
       // Luego se vuelve a limpiar la consola para que no quede nada de la opción anterior, a excepción de algunos casos.
       // Los casos que no siguen el mismo patrón son `0` para salir y `default` que muestra un mensaje y espera confirmación.
       switch (option) {
-        case 1:
-          ConsoleCleaner.clean();
-          menuReservas.showMenu();
-          ConsoleCleaner.clean();
-          break;
-        case 2:
-          ConsoleCleaner.clean();
-          menuClientes.showMenu();
-          ConsoleCleaner.clean();
-          break;
-        case 3:
-          ConsoleCleaner.clean();
-          menuHabitaciones.showMenu();
-          ConsoleCleaner.clean();
-          break;
-        case 4:
-          ConsoleCleaner.clean();
-          credits.showMenu();
-          ConsoleCleaner.clean();
-          break;
-        case 0:
-          ConsoleCleaner.clean();
-          writer.printTitle("Gracias por usar el sistema, finalizando.");
-          prompt.waitForEnter();
-          return;
-        default:
-          ConsoleCleaner.clean();
-          System.out.println("Opción no válida, elige una opción disponible en la lista.");
-          prompt.waitForEnter();
-          break;
+        case 1 -> menuReservas.showMenu();
+        case 2 ->menuClientes.showMenu();
+        case 3 ->menuHabitaciones.showMenu();
+        case 4 ->credits.showMenu();
+        case 0 -> finalizeApplication();
+        default -> printNotValidOption();
       }
     }
   }
@@ -75,5 +51,21 @@ public class MenuPrincipal implements Menu {
     this.writer.printContent("");
     this.writer.printContent("0. Salir.");
     this.writer.printLineBelow(true);
+  }
+
+  private void finalizeApplication() {
+    ConsoleCleaner.clean();
+    writer.printTitle("Gracias por usar el sistema, finalizando.");
+    prompt.waitForEnter();
+    System.exit(0);
+  }
+
+  private void printNotValidOption() {
+    ConsoleCleaner.clean();
+    writer.printTopLine();
+    writer.printContent("Opción no válida", true);
+    writer.printContent("Elige una opción disponible en la lista", true);
+    writer.printLineBelow(true);
+    prompt.waitForEnter();
   }
 }

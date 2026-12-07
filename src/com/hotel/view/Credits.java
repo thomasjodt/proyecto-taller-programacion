@@ -17,8 +17,8 @@ public class Credits implements Menu {
   private final IntegranteService service = new IntegranteService();
 
   public void showMenu() {
+    ConsoleCleaner.clean();
     printCredits();
-    prompt.waitForEnter();
   }
 
   private void printCredits() {

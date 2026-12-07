@@ -43,8 +43,6 @@ public class MenuClientes implements Menu {
           break;
         case 0:
           ConsoleCleaner.clean();
-          writer.printTitle("Regresando al menú principal.");
-          prompt.waitForEnter();
           return;
         default:
           ConsoleCleaner.clean();
@@ -91,6 +89,9 @@ public class MenuClientes implements Menu {
       } else {
         Optional<Cliente> existingClient = service.findClientByDni(dni);
         if (existingClient.isPresent()) {
+          writer.printTitle("Ya existe un cliente con el mismo DNI registrado.");
+          prompt.waitForEnter();
+          ConsoleCleaner.clean();
           printClientDetails(existingClient.get());
           prompt.waitForEnter();
           return;
@@ -193,12 +194,15 @@ public class MenuClientes implements Menu {
   }
 
   private void printClientDetails(Cliente client) {
+    String email = (client.getEmail().isEmpty())
+      ? "<No registrado>"
+      : client.getEmail();
     writer.printTitle("Datos del cliente", true);
     writer.printContent("Nombre: " + client.getNames());
     writer.printContent("Apellido: " + client.getLastnames());
-    writer.printContent("Email: " + client.getEmail());
+    writer.printContent("Email: " + email);
     writer.printContent("DNI: " + (client.getDni() != null ? client.getDni() : "No registrado"));
-    writer.printContent("Identificadores de reservas:");
+    writer.printContent("Reservas:");
     boolean hasReservations = false;
     for (Reserva reserva : reservaService.getReservas()) {
       Cliente reservationClient = reserva.getCliente();

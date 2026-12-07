@@ -12,7 +12,7 @@ public class IntegranteService {
     integrantes.add(new Integrante("Javier Orlando Diaz Torrealva", "U25312187", "Ingeniería de Software"));
     integrantes.add(new Integrante("Juan Arce Morales", "U12345678", "Ingeniería de Sistemas"));
     integrantes.add(new Integrante("Diego Antonio Alcázar Córdoba", "U12345678", "Ingeniería de Sistemas"));
-    integrantes.add(new Integrante("Jaime Rafael Huamán", "U25319474", "Ingeniería de Software"));
+    integrantes.add(new Integrante("Jaime Rafael Huamán", "U25319474", "Ingeniería de Sistemas"));
     integrantes.add(new Integrante("Aidan Patrick Rosas Monteagudo", "U25326964", "Ingeniería de Software"));
   }
 

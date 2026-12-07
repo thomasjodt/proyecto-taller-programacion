@@ -24,6 +24,7 @@ public class MenuReservas implements Menu {
   private final ReservaService reservas = new ReservaService();
 
   public void showMenu() {
+    ConsoleCleaner.clean();
     while (true) {
       printMenu();
 
@@ -48,6 +49,7 @@ public class MenuReservas implements Menu {
           ConsoleCleaner.clean();
           break;
         case 0:
+          ConsoleCleaner.clean();
           return;
         default:
           System.out.println("Opción no válida, inténtelo de nuevo.");
