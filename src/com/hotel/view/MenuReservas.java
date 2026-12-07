@@ -251,9 +251,12 @@ public class MenuReservas implements Menu {
       Extra extra = reserva.getExtras().get(i);
       writer.printContent((i + 1) + ". " + extra.name() + " - " + String.format("%.2f", extra.price()));
     }
+    writer.printContent("0. Volver atrás.");
     writer.printLineBelow(true);
 
     int extraIndex = prompt.requestInt("Ingrese el número del extra que desea quitar:");
+    if (extraIndex == 0) return;
+
     if (extraIndex < 1 || extraIndex > reserva.getExtras().size()) {
       writer.printTitle("Número de extra no válido.");
       return;
