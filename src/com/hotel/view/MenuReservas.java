@@ -349,6 +349,7 @@ public class MenuReservas implements Menu {
       return;
     }
 
+    ConsoleCleaner.clean();
     if (foundReservations.isEmpty()) {
       writer.printTitle("No se encontraron reservas para el criterio ingresado.");
       prompt.waitForEnter();
