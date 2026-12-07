@@ -12,6 +12,7 @@ import com.hotel.utils.ConsoleCleaner;
 import com.hotel.utils.ConsoleWriter;
 import com.hotel.utils.Prompt;
 
+import java.io.Console;
 import java.util.ArrayList;
 import java.util.Optional;
 
@@ -97,6 +98,7 @@ public class MenuReservas implements Menu {
 
     printReservationCreationSummary(reserva);
     boolean confirmed = prompt.requestConfirmation("¿Desea confirmar y proceder con el registro de la reservación?");
+    ConsoleCleaner.clean();
     if (!confirmed) {
       writer.printTitle("Reservación cancelada.");
       prompt.waitForEnter();
@@ -109,6 +111,7 @@ public class MenuReservas implements Menu {
     writer.printContent("Identificador: " + reserva.getId());
     writer.printLineBelow(true);
     prompt.waitForEnter();
+    ConsoleCleaner.clean();
   }
 
   private void printReservationCreationSummary(Reserva reserva) {

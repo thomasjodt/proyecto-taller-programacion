@@ -59,6 +59,7 @@ public class Credits implements Menu {
         ConsoleCleaner.clean();
         writer.printTitle("No se encontró ningún integrante con ese nombre.", false);
       }
+      prompt.waitForEnter();
     }
   }
 }
