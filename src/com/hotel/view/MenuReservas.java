@@ -24,6 +24,7 @@ public class MenuReservas implements Menu {
   private final ReservaService reservas = new ReservaService();
 
   public void showMenu() {
+    ConsoleCleaner.clean();
     while (true) {
       printMenu();
 
@@ -48,6 +49,7 @@ public class MenuReservas implements Menu {
           ConsoleCleaner.clean();
           break;
         case 0:
+          ConsoleCleaner.clean();
           return;
         default:
           System.out.println("Opción no válida, inténtelo de nuevo.");
@@ -251,9 +253,12 @@ public class MenuReservas implements Menu {
       Extra extra = reserva.getExtras().get(i);
       writer.printContent((i + 1) + ". " + extra.name() + " - " + String.format("%.2f", extra.price()));
     }
+    writer.printContent("0. Volver atrás.");
     writer.printLineBelow(true);
 
     int extraIndex = prompt.requestInt("Ingrese el número del extra que desea quitar:");
+    if (extraIndex == 0) return;
+
     if (extraIndex < 1 || extraIndex > reserva.getExtras().size()) {
       writer.printTitle("Número de extra no válido.");
       return;
@@ -349,6 +354,7 @@ public class MenuReservas implements Menu {
       return;
     }
 
+    ConsoleCleaner.clean();
     if (foundReservations.isEmpty()) {
       writer.printTitle("No se encontraron reservas para el criterio ingresado.");
       prompt.waitForEnter();
@@ -403,9 +409,11 @@ public class MenuReservas implements Menu {
       return;
     }
 
+    int i = 0;
     for (Reserva reserva : pendingReservations) {
       printReservationSummary(reserva);
-      writer.printLineBelow(true);
+      writer.printLineBelow(i == pendingReservations.size() - 1);
+      i++;
     }
 
     String reservationId = prompt.requestText("Ingrese el identificador de la reserva que desea finalizar:").trim();

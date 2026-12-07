@@ -16,6 +16,7 @@ public class MenuHabitaciones implements Menu {
   private final RoomService service = new RoomService(HotelService.getInstance());
 
   public void showMenu() {
+    ConsoleCleaner.clean();
     while (true) {
       printMenu();
       int option = prompt.requestInt("Ingrese una opción: ");
@@ -38,8 +39,6 @@ public class MenuHabitaciones implements Menu {
           break;
         case 0:
           ConsoleCleaner.clean();
-          this.writer.printTitle("Regresando al menú principal", false);
-          this.prompt.waitForEnter();
           return;
         default:
           ConsoleCleaner.clean();
